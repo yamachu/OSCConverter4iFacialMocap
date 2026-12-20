@@ -1,0 +1,58 @@
+name: Publish Yamachu.iFacialMocap.Client
+
+# client-v1.2.3 形式のタグを push すると、そのバージョンで NuGet.org に公開する。
+on:
+  push:
+    tags:
+      - "client-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Resolve version from tag
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#client-v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::タグ '$GITHUB_REF_NAME' からバージョンを取得できません (例: client-v1.2.3)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: dotnet test tests/Yamachu.iFacialMocap.Client.Tests/Yamachu.iFacialMocap.Client.Tests.csproj -c Release
+
+      - name: Pack
+        run: >
+          dotnet pack src/Yamachu.iFacialMocap.Client/Yamachu.iFacialMocap.Client.csproj
+          -c Release
+          -o artifacts
+          -p:Version=${{ steps.version.outputs.version }}
+          -p:ContinuousIntegrationBuild=true
+
+      - name: NuGet login (OIDC)
+        id: login
+        uses: NuGet/login@v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push
+        run: >
+          dotnet nuget push "artifacts/*.nupkg"
+          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
