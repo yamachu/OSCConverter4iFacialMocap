@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OSCConverter4iFacialMocap/OSCConverter4iFacialMocap.csproj" />
+    <Project Path="src/Yamachu.iFacialMocap.Client/Yamachu.iFacialMocap.Client.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Yamachu.iFacialMocap.Client.Tests/Yamachu.iFacialMocap.Client.Tests.csproj" />
+  </Folder>
+</Solution>
