@@ -12,7 +12,12 @@
     <Authors>yamachu</Authors>
     <Description>iFacialMocap の UDP/TCP 受信とプロトコル解析を提供するクライアントライブラリ。.NET / Unity 双方から利用可能。</Description>
     <RepositoryUrl>https://github.com/yamachu/OSCConverter4iFacialMocap</RepositoryUrl>
-    <!-- TODO: リポジトリにライセンスを追加した後、PackageLicenseExpression または PackageLicenseFile を設定する -->
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
 
 </Project>
